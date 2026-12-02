@@ -19,7 +19,7 @@ export async function translateSegments(segments, targetLanguage, geminiApiKey) 
   ].join("\n");
 
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(
       geminiApiKey
     )}`,
     {
