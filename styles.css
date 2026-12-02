@@ -311,7 +311,15 @@ video {
 }
 
 .player-wrapper:fullscreen .subtitle-box,
-.player-wrapper:-webkit-full-screen .subtitle-box,
+.player-wrapper:-webkit-full-screen .subtitle-box {
+  position: fixed;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 88%;
+  z-index: 2147483647;
+}
+
 .player-wrapper.forced-landscape .subtitle-box {
   position: fixed;
   bottom: 14%;
