@@ -84,11 +84,12 @@
       </div>
 
       <!-- VIDEO PLAYER BOX -->
-      <div class="player-wrapper">
+      <div id="player-wrapper" class="player-wrapper">
         <video id="video-player" controls playsinline></video>
-        <div id="subtitle-overlay" class="subtitle-box">
-          Subtitles will appear here...
-        </div>
+        <div id="subtitle-overlay" class="subtitle-box empty"></div>
+        <button id="fullscreen-btn" class="fullscreen-btn" type="button" title="Fullscreen with Subtitles">
+          Fullscreen
+        </button>
       </div>
 
       <!-- SUBTITLE CUSTOMIZATION CONTROLS -->
