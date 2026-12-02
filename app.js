@@ -29,8 +29,11 @@ const localFileInput = document.getElementById("local-media-file");
 const targetLangSelect = document.getElementById("target-lang");
 const translateBtn = document.getElementById("translate-btn");
 const processStatus = document.getElementById("process-status");
+const playerWrapper = document.getElementById("player-wrapper");
 const videoPlayer = document.getElementById("video-player");
 const subtitleOverlay = document.getElementById("subtitle-overlay");
+const rotateBtn = document.getElementById("rotate-btn");
+const fullscreenBtn = document.getElementById("fullscreen-btn");
 
 // Subtitle Controls
 const subSizeInput = document.getElementById("sub-size");
@@ -43,6 +46,82 @@ const subDelayInput = document.getElementById("sub-delay");
 const subDelayVal = document.getElementById("sub-delay-val");
 
 const syncController = new SubtitleSyncController(videoPlayer, subtitleOverlay);
+let isRotatedLandscape = false;
+
+// Fullscreen & Screen Rotate with Subtitles
+function isFullscreenActive() {
+  return Boolean(
+    document.fullscreenElement || document.webkitFullscreenElement
+  );
+}
+
+function applyLandscapeState(enable) {
+  isRotatedLandscape = enable;
+  if (enable) {
+    if (isFullscreenActive()) {
+      playerWrapper.classList.remove("forced-landscape");
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(() => {
+          playerWrapper.classList.add("forced-landscape");
+        });
+      } else {
+        playerWrapper.classList.add("forced-landscape");
+      }
+    } else {
+      playerWrapper.classList.add("forced-landscape");
+    }
+    rotateBtn.textContent = "Portrait";
+  } else {
+    playerWrapper.classList.remove("forced-landscape");
+    if (screen.orientation && screen.orientation.unlock) {
+      try {
+        screen.orientation.unlock();
+      } catch {
+        // Ignore unlock errors on unsupported browsers
+      }
+    }
+    rotateBtn.textContent = "Rotate";
+  }
+}
+
+async function toggleRotate() {
+  applyLandscapeState(!isRotatedLandscape);
+}
+
+async function toggleWrapperFullscreen() {
+  try {
+    if (!isFullscreenActive()) {
+      if (playerWrapper.requestFullscreen) {
+        await playerWrapper.requestFullscreen();
+      } else if (playerWrapper.webkitRequestFullscreen) {
+        playerWrapper.webkitRequestFullscreen();
+      }
+    } else {
+      if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+  } catch (err) {
+    processStatus.textContent = `Fullscreen error: ${err.message}`;
+  }
+}
+
+function handleFullscreenChange() {
+  const active = isFullscreenActive();
+  fullscreenBtn.textContent = active ? "Exit Fullscreen" : "Fullscreen";
+  if (!active && isRotatedLandscape) {
+    applyLandscapeState(false);
+  } else if (active && isRotatedLandscape) {
+    applyLandscapeState(true);
+  }
+}
+
+rotateBtn.addEventListener("click", toggleRotate);
+fullscreenBtn.addEventListener("click", toggleWrapperFullscreen);
+document.addEventListener("fullscreenchange", handleFullscreenChange);
+document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
 
 // Tab Switching
 function switchTab(targetId) {
