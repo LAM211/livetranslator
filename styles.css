@@ -288,7 +288,7 @@ video {
   border-radius: 0;
   border: none;
   margin: 0;
-  z-index: 9999;
+  z-index: 2147483640;
   background: #000;
   transform: translate(-50%, -50%) rotate(90deg);
 }
@@ -301,11 +301,24 @@ video {
   object-fit: contain;
 }
 
+.player-wrapper:fullscreen .player-actions,
+.player-wrapper:-webkit-full-screen .player-actions,
+.player-wrapper.forced-landscape .player-actions {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 2147483647;
+}
+
 .player-wrapper:fullscreen .subtitle-box,
 .player-wrapper:-webkit-full-screen .subtitle-box,
 .player-wrapper.forced-landscape .subtitle-box {
-  bottom: 12%;
+  position: fixed;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
   max-width: 88%;
+  z-index: 2147483647;
 }
 
 .controls-grid {
