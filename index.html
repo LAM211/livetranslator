@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AkarizLiveTranslation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <h1>AkarizLiveTranslation</h1>
+      <span class="badge">BYOK</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-target="player-view">Player</button>
+      <button class="tab-btn" data-target="setup-view">API Setup</button>
+      <button class="tab-btn" data-target="about-view">About</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- SECTION 1: API SETUP (BYOK) -->
+    <section id="setup-view" class="panel hidden">
+      <h2>API Configuration</h2>
+      <p class="hint">Enter your personal API keys. Keys are saved locally in your browser.</p>
+
+      <div class="card">
+        <div class="card-header">
+          <label for="groq-key">Groq API Key (Speech-to-Text)</label>
+          <span id="groq-status" class="status-pill status-idle">Not Tested</span>
+        </div>
+        <div class="input-row">
+          <input type="password" id="groq-key" placeholder="gsk_..." autocomplete="off" />
+          <button id="test-groq-btn" class="btn secondary" type="button">Test</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <label for="gemini-key">Gemini API Key (Translation)</label>
+          <span id="gemini-status" class="status-pill status-idle">Not Tested</span>
+        </div>
+        <div class="input-row">
+          <input type="password" id="gemini-key" placeholder="AIza..." autocomplete="off" />
+          <button id="test-gemini-btn" class="btn secondary" type="button">Test</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="save-keys-btn" class="btn primary" type="button">Save &amp; Continue</button>
+        <button id="clear-keys-btn" class="btn danger" type="button">Clear Keys</button>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PLAYER & SUBTITLE OVERLAY -->
+    <section id="player-view" class="panel">
+      <div class="status-bar">
+        <span>Groq: <strong id="mini-groq-status">Not Set</strong></span>
+        <span>Gemini: <strong id="mini-gemini-status">Not Set</strong></span>
+      </div>
+
+      <div class="card">
+        <label for="video-link-input">Video Link / Direct Media URL</label>
+        <div class="input-row">
+          <input type="url" id="video-link-input" placeholder="Paste video link or direct audio/video URL..." />
+          <select id="target-lang">
+            <option value="Myanmar (Burmese)">Myanmar (မြန်မာ)</option>
+            <option value="English">English</option>
+            <option value="Thai">Thai (ไทย)</option>
+            <option value="Japanese">Japanese (日本語)</option>
+          </select>
+          <button id="translate-btn" class="btn primary" type="button">Translate</button>
+        </div>
+
+        <div class="input-row" style="margin-top: 10px;">
+          <label for="local-media-file" class="hint" style="margin: 0; align-self: center;">
+            Or pick local video/audio file to test STT + Translation:
+          </label>
+          <input type="file" id="local-media-file" accept="video/*,audio/*" />
+        </div>
+
+        <p id="process-status" class="hint">Ready. Add API keys in API Setup tab first.</p>
+      </div>
+
+      <!-- VIDEO PLAYER BOX -->
+      <div class="player-wrapper">
+        <video id="video-player" controls playsinline></video>
+        <div id="subtitle-overlay" class="subtitle-box">
+          Subtitles will appear here...
+        </div>
+      </div>
+
+      <!-- SUBTITLE CUSTOMIZATION CONTROLS -->
+      <div class="card controls-grid">
+        <div class="control-item">
+          <label for="sub-size">Font Size: <span id="sub-size-val">18px</span></label>
+          <input type="range" id="sub-size" min="12" max="36" value="18" />
+        </div>
+
+        <div class="control-item">
+          <label for="sub-bg-opacity">Background Opacity: <span id="sub-bg-opacity-val">75%</span></label>
+          <input type="range" id="sub-bg-opacity" min="0" max="100" value="75" />
+        </div>
+
+        <div class="control-item">
+          <label for="sub-bg-color">Background Color</label>
+          <input type="color" id="sub-bg-color" value="#000000" />
+        </div>
+
+        <div class="control-item">
+          <label for="sub-text-color">Text Color</label>
+          <input type="color" id="sub-text-color" value="#ffffff" />
+        </div>
+
+        <div class="control-item">
+          <label for="sub-delay">Subtitle Delay: <span id="sub-delay-val">0.0s</span></label>
+          <input type="range" id="sub-delay" min="-3" max="5" step="0.1" value="0" />
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ABOUT (INTENTIONALLY BLANK PLACEHOLDER) -->
+    <section id="about-view" class="panel hidden">
+      <h2>About</h2>
+      <div id="about-content" class="card empty-placeholder"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>AkarizLiveTranslation &bull; Created by La Min Ko Ko (Akariz)</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
