@@ -26,6 +26,7 @@ jobs:
 
       - name: Prepare site folder
         run: |
+          rm -rf public
           mkdir -p public
           cp index.html public/index.html
 
@@ -36,6 +37,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: "public"
+          retention-days: 1
 
       - name: Deploy to GitHub Pages
         id: deployment
