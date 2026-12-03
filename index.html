@@ -308,7 +308,6 @@
       border: 1px solid rgba(148, 163, 184, 0.35);
     }
 
-    /* Top red blinking warning banner inside video */
     .video-top-alert {
       position: absolute;
       top: 12px;
@@ -405,14 +404,14 @@
       <button type="button" class="tab-btn" data-tab="about">About</button>
     </nav>
 
-    <!-- 1. PLAYER TAB (FB & TikTok link) -->
+    <!-- 1. PLAYER TAB (TikTok video link) -->
     <section id="tab-player" class="panel active">
       <div class="card">
-        <label for="videoUrlInput">FB & TikTok video link</label>
+        <label for="videoUrlInput">TikTok video link</label>
         <input
           id="videoUrlInput"
           type="url"
-          placeholder="FB & TikTok video link"
+          placeholder="TikTok video link"
         />
 
         <label for="targetLangSelect" style="margin-top:10px;">ဘာသာစကား (Target Language)</label>
@@ -624,28 +623,28 @@
   <script>
     (() => {
       const STORAGE = {
-        tab: "akariz_tab_v6",
-        groqKey: "akariz_groq_key_v6",
-        groqModel: "akariz_groq_model_v6",
-        geminiKey: "akariz_gemini_key_v6",
-        geminiModel: "akariz_gemini_model_v6",
-        extractorUrl: "akariz_extractor_url_v6",
-        cookies: "akariz_tiktok_cookies_v6",
-        testVideoUrl: "akariz_test_video_url_v6",
-        cookiesVerified: "akariz_cookies_verified_v6",
-        lastVideoUrl: "akariz_last_video_url_v6",
-        targetLang: "akariz_target_lang_v6",
-        fontSize: "akariz_font_size_v6",
-        bgColor: "akariz_bg_color_v6",
-        bgOpacity: "akariz_bg_opacity_v6",
-        delayOffset: "akariz_delay_offset_v6",
+        tab: "akariz_tab_v7",
+        groqKey: "akariz_groq_key_v7",
+        groqModel: "akariz_groq_model_v7",
+        geminiKey: "akariz_gemini_key_v7",
+        geminiModel: "akariz_gemini_model_v7",
+        extractorUrl: "akariz_extractor_url_v7",
+        cookies: "akariz_tiktok_cookies_v7",
+        testVideoUrl: "akariz_test_video_url_v7",
+        cookiesVerified: "akariz_cookies_verified_v7",
+        lastVideoUrl: "akariz_last_video_url_v7",
+        targetLang: "akariz_target_lang_v7",
+        fontSize: "akariz_font_size_v7",
+        bgColor: "akariz_bg_color_v7",
+        bgOpacity: "akariz_bg_opacity_v7",
+        delayOffset: "akariz_delay_offset_v7",
       };
 
       const DEFAULT_EXTRACTOR_URL = "https://tiktok-extractor.onrender.com/extract";
       const FALLBACK_TEST_URL = "https://www.tiktok.com/@tiktok/video/7106594312293805358";
       const DEFAULT_GROQ_MODEL = "whisper-large-v3";
       const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
-      const DEFAULT_URL_PLACEHOLDER = "FB & TikTok video link";
+      const DEFAULT_URL_PLACEHOLDER = "TikTok video link";
       const LOCAL_BUSY_URL_MESSAGE = "local video ဘာသာပြန်နေစဉ်အသုံးပြု၍မရနိုင်";
       const LIMIT_ALERT_TEXT = "Ai တခြား Model ပြောင်းသုံးပေးပါ";
 
@@ -800,13 +799,14 @@
       }
 
       function syncCueForVideo(videoEl, cues, overlayEl) {
-        if (!cues || !cues.length) return;
+        if (!cues || !cues.length) {
+          setSubtitle(overlayEl, "");
+          return;
+        }
         const t = (videoEl.currentTime || 0) + getDelayOffsetSec();
         const activeCue = cues.find((c) => t >= c.start && t <= c.end);
         if (activeCue) {
           setSubtitle(overlayEl, activeCue.text);
-        } else if (t > cues[cues.length - 1].end) {
-          setSubtitle(overlayEl, cues[cues.length - 1].text);
         } else {
           setSubtitle(overlayEl, "");
         }
@@ -845,6 +845,17 @@
           stageEl.webkitRequestFullscreen();
         }
       }
+
+      document.addEventListener("fullscreenchange", () => {
+        const fsEl = document.fullscreenElement;
+        if (fsEl === videoPlayer && videoStage.requestFullscreen) {
+          document.exitFullscreen().then(() => videoStage.requestFullscreen().catch(() => {})).catch(() => {});
+        } else if (fsEl === localVideoPlayer && localVideoStage.requestFullscreen) {
+          document.exitFullscreen().then(() => localVideoStage.requestFullscreen().catch(() => {})).catch(() => {});
+        }
+        syncCueForVideo(videoPlayer, streamCues, videoSubtitleOverlay);
+        syncCueForVideo(localVideoPlayer, localCues, localSubtitleOverlay);
+      });
 
       document.querySelectorAll("[data-fullscreen]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -912,10 +923,6 @@
         localStorage.setItem(STORAGE.tab, target);
         tabBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === target));
         Object.entries(panels).forEach(([key, panel]) => panel.classList.toggle("active", key === target));
-      }
-
-      function isTikTokUrl(url) {
-        return /tiktok\.com/i.test(url || "");
       }
 
       function toAudioEndpoint(extractEndpoint) {
@@ -1129,17 +1136,22 @@
 
         const rawSegments = Array.isArray(data.segments) ? data.segments : [];
         const segments = rawSegments
-          .map((s) => ({
-            start: typeof s.start === "number" ? s.start : 0,
-            end: typeof s.end === "number" ? s.end : 0,
-            text: (s.text || "").trim(),
-          }))
+          .map((s) => {
+            const start = typeof s.start === "number" ? s.start : 0;
+            const rawEnd = typeof s.end === "number" ? s.end : start + 2.5;
+            const duration = Math.max(0.8, Math.min(8.0, rawEnd - start));
+            return {
+              start,
+              end: start + duration,
+              text: (s.text || "").trim(),
+            };
+          })
           .filter((s) => s.text);
 
         if (segments.length) return segments;
 
         const fullText = (data.text || "").trim();
-        return fullText ? [{ start: 0, end: 9999, text: fullText }] : [];
+        return fullText ? [{ start: 0, end: 8, text: fullText }] : [];
       }
 
       async function translateSegmentsWithGemini(segments, targetLangCode, geminiKey, geminiModel) {
@@ -1193,11 +1205,11 @@
         return segments.map((seg, idx) => ({
           start: seg.start,
           end: seg.end,
-          text: mapByIndex.get(idx + 1) || outputText || seg.text,
+          text: mapByIndex.get(idx + 1) || seg.text,
         }));
       }
 
-      // FB & TikTok URL translation
+      // TikTok link translation (starts playing only after process completes)
       translateBtn.addEventListener("click", async () => {
         if (!hasRequiredApiKeys() || !cookiesVerified) {
           refreshGate();
@@ -1206,7 +1218,7 @@
 
         const rawUrl = videoUrlInput.value.trim();
         if (!rawUrl) {
-          playerStatus.textContent = "FB & TikTok video link ထည့်ပါ။";
+          playerStatus.textContent = "TikTok video link ထည့်ပါ။";
           return;
         }
 
@@ -1224,38 +1236,23 @@
         busy = true;
         refreshGate();
         streamCues = [];
+        videoPlayer.pause();
         setTopAlert(videoTopAlert, false);
         setSubtitle(videoSubtitleOverlay, "ဘာသာပြန်နေပါတယ်...");
         playerStatus.textContent = "Processing...";
 
         try {
-          let mediaBlob;
-          if (isTikTokUrl(rawUrl)) {
-            const audioEndpoint = toAudioEndpoint(endpoint);
-            const audioRes = await fetch(audioEndpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ url: rawUrl, cookies }),
-            });
-            if (!audioRes.ok) {
-              const errJson = await audioRes.json().catch(() => ({}));
-              throw new Error(errJson.error || "Media HTTP " + audioRes.status);
-            }
-            mediaBlob = await audioRes.blob();
-          } else {
-            const directRes = await fetch(rawUrl);
-            if (!directRes.ok) {
-              throw new Error("Media HTTP " + directRes.status);
-            }
-            mediaBlob = await directRes.blob();
+          const audioEndpoint = toAudioEndpoint(endpoint);
+          const audioRes = await fetch(audioEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: rawUrl, cookies }),
+          });
+          if (!audioRes.ok) {
+            const errJson = await audioRes.json().catch(() => ({}));
+            throw new Error(errJson.error || "Media HTTP " + audioRes.status);
           }
-
-          if (currentObjectUrl) {
-            URL.revokeObjectURL(currentObjectUrl);
-          }
-          currentObjectUrl = URL.createObjectURL(mediaBlob);
-          videoPlayer.src = currentObjectUrl;
-          videoPlayer.play().catch(() => {});
+          const mediaBlob = await audioRes.blob();
 
           const segments = await transcribeAudioSegments(mediaBlob, groqKey, groqModel);
           if (!segments.length) {
@@ -1263,8 +1260,17 @@
           }
 
           streamCues = await translateSegmentsWithGemini(segments, targetLang, geminiKey, geminiModel);
+
+          if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+          }
+          currentObjectUrl = URL.createObjectURL(mediaBlob);
+          videoPlayer.src = currentObjectUrl;
+          videoPlayer.currentTime = 0;
+
           setTopAlert(videoTopAlert, false);
           syncCueForVideo(videoPlayer, streamCues, videoSubtitleOverlay);
+          await videoPlayer.play().catch(() => {});
           playerStatus.textContent = "ပြီးပါပြီ။";
         } catch (err) {
           streamCues = [];
@@ -1282,7 +1288,7 @@
         }
       });
 
-      // Local video translation
+      // Local video translation (starts playing only after process completes)
       translateLocalBtn.addEventListener("click", async () => {
         if (!hasRequiredApiKeys()) {
           refreshGate();
@@ -1307,26 +1313,29 @@
         setLocalTranslatingUrlLock(true);
         refreshGate();
         localCues = [];
+        localVideoPlayer.pause();
         setTopAlert(localTopAlert, false);
         setSubtitle(localSubtitleOverlay, "ဘာသာပြန်နေပါတယ်...");
         localVideoStatus.textContent = "Processing local video...";
 
         try {
-          if (currentLocalObjectUrl) {
-            URL.revokeObjectURL(currentLocalObjectUrl);
-          }
-          currentLocalObjectUrl = URL.createObjectURL(file);
-          localVideoPlayer.src = currentLocalObjectUrl;
-          localVideoPlayer.play().catch(() => {});
-
           const segments = await transcribeAudioSegments(file, groqKey, groqModel);
           if (!segments.length) {
             throw new Error("စကားသံ စာသား မတွေ့ရှိပါ။");
           }
 
           localCues = await translateSegmentsWithGemini(segments, targetLang, geminiKey, geminiModel);
+
+          if (currentLocalObjectUrl) {
+            URL.revokeObjectURL(currentLocalObjectUrl);
+          }
+          currentLocalObjectUrl = URL.createObjectURL(file);
+          localVideoPlayer.src = currentLocalObjectUrl;
+          localVideoPlayer.currentTime = 0;
+
           setTopAlert(localTopAlert, false);
           syncCueForVideo(localVideoPlayer, localCues, localSubtitleOverlay);
+          await localVideoPlayer.play().catch(() => {});
           localVideoStatus.textContent = "ပြီးပါပြီ။";
         } catch (err) {
           localCues = [];
