@@ -156,6 +156,7 @@
     input[type="text"],
     input[type="password"],
     input[type="url"],
+    input[type="file"],
     select,
     textarea {
       width: 100%;
@@ -165,6 +166,10 @@
       background: var(--bg);
       color: var(--text);
       font-size: 13px;
+    }
+
+    input:disabled {
+      opacity: 0.75;
     }
 
     textarea {
@@ -334,19 +339,20 @@
 
     <nav class="nav-tabs" aria-label="Main Navigation">
       <button type="button" class="tab-btn active" data-tab="player">Player</button>
+      <button type="button" class="tab-btn" data-tab="local-video">Local Video</button>
       <button type="button" class="tab-btn" data-tab="api-setup">API Setup</button>
       <button type="button" class="tab-btn" data-tab="cookies">Cookies</button>
       <button type="button" class="tab-btn" data-tab="about">About</button>
     </nav>
 
-    <!-- 1. PLAYER TAB -->
+    <!-- 1. PLAYER TAB (FB & TikTok link) -->
     <section id="tab-player" class="panel active">
       <div class="card">
-        <label for="videoUrlInput">Video URL</label>
+        <label for="videoUrlInput">FB & TikTok video link</label>
         <input
           id="videoUrlInput"
           type="url"
-          placeholder="https://www.tiktok.com/@username/video/..."
+          placeholder="FB & TikTok video link"
         />
 
         <label for="targetLangSelect" style="margin-top:10px;">ဘာသာစကား (Target Language)</label>
@@ -384,7 +390,45 @@
       </div>
     </section>
 
-    <!-- 2. API SETUP TAB -->
+    <!-- 2. LOCAL VIDEO TAB -->
+    <section id="tab-local-video" class="panel">
+      <div class="card">
+        <label for="localVideoFileInput">Local Video File</label>
+        <input id="localVideoFileInput" type="file" accept="video/*,audio/*" />
+
+        <label for="localTargetLangSelect" style="margin-top:10px;">ဘာသာစကား (Target Language)</label>
+        <select id="localTargetLangSelect">
+          <option value="my" selected>မြန်မာ (Burmese)</option>
+          <option value="en">English</option>
+          <option value="th">ไทย (Thai)</option>
+          <option value="zh">中文 (Chinese)</option>
+          <option value="ja">日本語 (Japanese)</option>
+          <option value="ko">한국어 (Korean)</option>
+          <option value="vi">Tiếng Việt (Vietnamese)</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="es">Español (Spanish)</option>
+          <option value="fr">Français (French)</option>
+        </select>
+
+        <div class="row-actions">
+          <button id="translateLocalBtn" type="button" class="btn-primary" disabled>
+            Translate Local Video
+          </button>
+        </div>
+
+        <div id="localVideoStage" class="video-stage">
+          <div id="localTopAlert" class="video-top-alert">Ai တခြား Model ပြောင်းသုံးပေးပါ</div>
+          <video id="localVideoPlayer" controls playsinline></video>
+          <div id="localSubtitleOverlay" class="video-subtitle-overlay"></div>
+        </div>
+
+        <div id="localVideoStatus" class="status-line">
+          Local video ဖိုင်ရွေးချယ်ပြီး ဘာသာပြန်နိုင်ပါသည်။
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. API SETUP TAB -->
     <section id="tab-api-setup" class="panel">
       <h2 style="margin:0 0 6px;font-size:17px;">API Configuration</h2>
       <p class="muted">Keys နှင့် Model များကို ကိုယ့် browser (`localStorage`) ထဲတွင်သာ သိမ်းဆည်းပါသည်။</p>
@@ -434,7 +478,7 @@
       <div id="apiSetupStatus" class="status-line"></div>
     </section>
 
-    <!-- 3. COOKIES TAB -->
+    <!-- 4. COOKIES TAB -->
     <section id="tab-cookies" class="panel">
       <div class="card-head">
         <h2 style="margin:0;font-size:17px;">TikTok Cookies & Extractor</h2>
@@ -465,7 +509,7 @@
       </div>
     </section>
 
-    <!-- 4. ABOUT TAB -->
+    <!-- 5. ABOUT TAB -->
     <section id="tab-about" class="panel">
       <h2 style="margin:0 0 6px;font-size:17px;">About AkarizLiveTranslation</h2>
       <p class="muted">
@@ -477,23 +521,25 @@
   <script>
     (() => {
       const STORAGE = {
-        tab: "akariz_tab_v4",
-        groqKey: "akariz_groq_key_v4",
-        groqModel: "akariz_groq_model_v4",
-        geminiKey: "akariz_gemini_key_v4",
-        geminiModel: "akariz_gemini_model_v4",
-        extractorUrl: "akariz_extractor_url_v4",
-        cookies: "akariz_tiktok_cookies_v4",
-        testVideoUrl: "akariz_test_video_url_v4",
-        cookiesVerified: "akariz_cookies_verified_v4",
-        lastVideoUrl: "akariz_last_video_url_v4",
-        targetLang: "akariz_target_lang_v4",
+        tab: "akariz_tab_v5",
+        groqKey: "akariz_groq_key_v5",
+        groqModel: "akariz_groq_model_v5",
+        geminiKey: "akariz_gemini_key_v5",
+        geminiModel: "akariz_gemini_model_v5",
+        extractorUrl: "akariz_extractor_url_v5",
+        cookies: "akariz_tiktok_cookies_v5",
+        testVideoUrl: "akariz_test_video_url_v5",
+        cookiesVerified: "akariz_cookies_verified_v5",
+        lastVideoUrl: "akariz_last_video_url_v5",
+        targetLang: "akariz_target_lang_v5",
       };
 
       const DEFAULT_EXTRACTOR_URL = "https://tiktok-extractor.onrender.com/extract";
       const FALLBACK_TEST_URL = "https://www.tiktok.com/@tiktok/video/7106594312293805358";
       const DEFAULT_GROQ_MODEL = "whisper-large-v3";
       const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+      const DEFAULT_URL_PLACEHOLDER = "FB & TikTok video link";
+      const LOCAL_BUSY_URL_MESSAGE = "local video ဘာသာပြန်နေစဉ်အသုံးပြု၍မရနိုင်";
       const LIMIT_ALERT_TEXT = "Ai တခြား Model ပြောင်းသုံးပေးပါ";
 
       const LANGUAGE_LABELS = {
@@ -512,6 +558,7 @@
       const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
       const panels = {
         player: document.getElementById("tab-player"),
+        "local-video": document.getElementById("tab-local-video"),
         "api-setup": document.getElementById("tab-api-setup"),
         cookies: document.getElementById("tab-cookies"),
         about: document.getElementById("tab-about"),
@@ -527,6 +574,15 @@
       const videoPlayer = document.getElementById("videoPlayer");
       const videoSubtitleOverlay = document.getElementById("videoSubtitleOverlay");
       const playerStatus = document.getElementById("playerStatus");
+
+      const localVideoFileInput = document.getElementById("localVideoFileInput");
+      const localTargetLangSelect = document.getElementById("localTargetLangSelect");
+      const translateLocalBtn = document.getElementById("translateLocalBtn");
+      const localVideoStage = document.getElementById("localVideoStage");
+      const localTopAlert = document.getElementById("localTopAlert");
+      const localVideoPlayer = document.getElementById("localVideoPlayer");
+      const localSubtitleOverlay = document.getElementById("localSubtitleOverlay");
+      const localVideoStatus = document.getElementById("localVideoStatus");
 
       const groqKeyInput = document.getElementById("groqKeyInput");
       const groqModelSelect = document.getElementById("groqModelSelect");
@@ -549,23 +605,41 @@
       const cookieStatusLine = document.getElementById("cookieStatusLine");
 
       let busy = false;
+      let localBusy = false;
       let cookiesVerified = false;
       let currentObjectUrl = null;
+      let currentLocalObjectUrl = null;
+      let savedUrlBeforeLocal = "";
 
-      function setTopAlert(show) {
-        videoTopAlert.textContent = LIMIT_ALERT_TEXT;
-        videoTopAlert.classList.toggle("active", Boolean(show));
+      function setTopAlert(el, show) {
+        if (!el) return;
+        el.textContent = LIMIT_ALERT_TEXT;
+        el.classList.toggle("active", Boolean(show));
       }
 
-      function setVideoSubtitle(text) {
+      function setSubtitle(el, text) {
+        if (!el) return;
         const clean = (text || "").trim();
         if (!clean) {
-          videoSubtitleOverlay.textContent = "";
-          videoSubtitleOverlay.classList.remove("visible");
+          el.textContent = "";
+          el.classList.remove("visible");
           return;
         }
-        videoSubtitleOverlay.textContent = clean;
-        videoSubtitleOverlay.classList.add("visible");
+        el.textContent = clean;
+        el.classList.add("visible");
+      }
+
+      function setLocalTranslatingUrlLock(active) {
+        if (active) {
+          savedUrlBeforeLocal = videoUrlInput.value;
+          videoUrlInput.value = LOCAL_BUSY_URL_MESSAGE;
+          videoUrlInput.placeholder = LOCAL_BUSY_URL_MESSAGE;
+          videoUrlInput.disabled = true;
+        } else {
+          videoUrlInput.placeholder = DEFAULT_URL_PLACEHOLDER;
+          videoUrlInput.value = savedUrlBeforeLocal || localStorage.getItem(STORAGE.lastVideoUrl) || "";
+          videoUrlInput.disabled = false;
+        }
       }
 
       function isQuotaOrLimitError(err) {
@@ -584,6 +658,8 @@
         const fsEl = document.fullscreenElement;
         if (fsEl === videoPlayer && videoStage.requestFullscreen) {
           document.exitFullscreen().then(() => videoStage.requestFullscreen().catch(() => {})).catch(() => {});
+        } else if (fsEl === localVideoPlayer && localVideoStage.requestFullscreen) {
+          document.exitFullscreen().then(() => localVideoStage.requestFullscreen().catch(() => {})).catch(() => {});
         }
       });
 
@@ -602,7 +678,8 @@
       function refreshGate() {
         const keysOk = hasRequiredApiKeys();
         const ready = keysOk && cookiesVerified;
-        translateBtn.disabled = busy || !ready;
+        translateBtn.disabled = busy || localBusy || !ready;
+        translateLocalBtn.disabled = busy || localBusy || !keysOk;
 
         if (ready) {
           globalGateBadge.textContent = "Ready";
@@ -642,7 +719,10 @@
       cookiesInput.value = localStorage.getItem(STORAGE.cookies) || "";
       testVideoUrlInput.value = localStorage.getItem(STORAGE.testVideoUrl) || "";
       videoUrlInput.value = localStorage.getItem(STORAGE.lastVideoUrl) || "";
-      targetLangSelect.value = localStorage.getItem(STORAGE.targetLang) || "my";
+      videoUrlInput.placeholder = DEFAULT_URL_PLACEHOLDER;
+      const savedLang = localStorage.getItem(STORAGE.targetLang) || "my";
+      targetLangSelect.value = savedLang;
+      localTargetLangSelect.value = savedLang;
 
       if (groqKeyInput.value.trim()) setPill(groqStatus, "ok", "Saved");
       if (geminiKeyInput.value.trim()) setPill(geminiStatus, "ok", "Saved");
@@ -660,7 +740,14 @@
       switchTab(localStorage.getItem(STORAGE.tab) || "player");
 
       tabBtns.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-      targetLangSelect.addEventListener("change", () => localStorage.setItem(STORAGE.targetLang, targetLangSelect.value));
+      targetLangSelect.addEventListener("change", () => {
+        localStorage.setItem(STORAGE.targetLang, targetLangSelect.value);
+        localTargetLangSelect.value = targetLangSelect.value;
+      });
+      localTargetLangSelect.addEventListener("change", () => {
+        localStorage.setItem(STORAGE.targetLang, localTargetLangSelect.value);
+        targetLangSelect.value = localTargetLangSelect.value;
+      });
       groqModelSelect.addEventListener("change", () => localStorage.setItem(STORAGE.groqModel, groqModelSelect.value));
       geminiModelSelect.addEventListener("change", () => localStorage.setItem(STORAGE.geminiModel, geminiModelSelect.value));
       goSetupBtn.addEventListener("click", () => switchTab(!hasRequiredApiKeys() ? "api-setup" : "cookies"));
@@ -751,7 +838,7 @@
 
       [extractorUrlInput, cookiesInput].forEach((el) => {
         el.addEventListener("input", () => {
-          if (!busy) {
+          if (!busy && !localBusy) {
             cookiesVerified = false;
             localStorage.setItem(STORAGE.cookiesVerified, "0");
             setPill(cookieStatusPill, "", "Not Verified");
@@ -866,6 +953,7 @@
         );
       }
 
+      // FB & TikTok URL translation
       translateBtn.addEventListener("click", async () => {
         if (!hasRequiredApiKeys() || !cookiesVerified) {
           refreshGate();
@@ -874,7 +962,7 @@
 
         const rawUrl = videoUrlInput.value.trim();
         if (!rawUrl) {
-          playerStatus.textContent = "Video URL ထည့်ပါ။";
+          playerStatus.textContent = "FB & TikTok video link ထည့်ပါ။";
           return;
         }
 
@@ -891,8 +979,8 @@
 
         busy = true;
         refreshGate();
-        setTopAlert(false);
-        setVideoSubtitle("ဘာသာပြန်နေပါတယ်...");
+        setTopAlert(videoTopAlert, false);
+        setSubtitle(videoSubtitleOverlay, "ဘာသာပြန်နေပါတယ်...");
         playerStatus.textContent = "Processing...";
 
         try {
@@ -930,20 +1018,81 @@
           }
 
           const translated = await translateToTarget(transcript, targetLang, geminiKey, geminiModel);
-          setTopAlert(false);
-          setVideoSubtitle(translated || transcript);
+          setTopAlert(videoTopAlert, false);
+          setSubtitle(videoSubtitleOverlay, translated || transcript);
           playerStatus.textContent = "ပြီးပါပြီ။";
         } catch (err) {
-          setVideoSubtitle("");
+          setSubtitle(videoSubtitleOverlay, "");
           if (isQuotaOrLimitError(err)) {
-            setTopAlert(true);
+            setTopAlert(videoTopAlert, true);
             playerStatus.textContent = LIMIT_ALERT_TEXT;
           } else {
-            setTopAlert(false);
+            setTopAlert(videoTopAlert, false);
             playerStatus.textContent = "Error: " + err.message;
           }
         } finally {
           busy = false;
+          refreshGate();
+        }
+      });
+
+      // Local video translation
+      translateLocalBtn.addEventListener("click", async () => {
+        if (!hasRequiredApiKeys()) {
+          refreshGate();
+          return;
+        }
+
+        const file = localVideoFileInput.files && localVideoFileInput.files[0];
+        if (!file) {
+          localVideoStatus.textContent = "Local video ဖိုင် အရင်ရွေးပါ။";
+          return;
+        }
+
+        const groqKey = (groqKeyInput.value || localStorage.getItem(STORAGE.groqKey) || "").trim();
+        const groqModel = (groqModelSelect.value || localStorage.getItem(STORAGE.groqModel) || DEFAULT_GROQ_MODEL).trim();
+        const geminiKey = (geminiKeyInput.value || localStorage.getItem(STORAGE.geminiKey) || "").trim();
+        const geminiModel = (geminiModelSelect.value || localStorage.getItem(STORAGE.geminiModel) || DEFAULT_GEMINI_MODEL).trim();
+        const targetLang = localTargetLangSelect.value || "my";
+
+        localStorage.setItem(STORAGE.targetLang, targetLang);
+
+        localBusy = true;
+        setLocalTranslatingUrlLock(true);
+        refreshGate();
+        setTopAlert(localTopAlert, false);
+        setSubtitle(localSubtitleOverlay, "ဘာသာပြန်နေပါတယ်...");
+        localVideoStatus.textContent = "Processing local video...";
+
+        try {
+          if (currentLocalObjectUrl) {
+            URL.revokeObjectURL(currentLocalObjectUrl);
+          }
+          currentLocalObjectUrl = URL.createObjectURL(file);
+          localVideoPlayer.src = currentLocalObjectUrl;
+          localVideoPlayer.play().catch(() => {});
+
+          const transcript = await transcribeAudioBlob(file, groqKey, groqModel);
+          if (!transcript) {
+            throw new Error("စကားသံ စာသား မတွေ့ရှိပါ။");
+          }
+
+          const translated = await translateToTarget(transcript, targetLang, geminiKey, geminiModel);
+          setTopAlert(localTopAlert, false);
+          setSubtitle(localSubtitleOverlay, translated || transcript);
+          localVideoStatus.textContent = "ပြီးပါပြီ။";
+        } catch (err) {
+          setSubtitle(localSubtitleOverlay, "");
+          if (isQuotaOrLimitError(err)) {
+            setTopAlert(localTopAlert, true);
+            localVideoStatus.textContent = LIMIT_ALERT_TEXT;
+          } else {
+            setTopAlert(localTopAlert, false);
+            localVideoStatus.textContent = "Error: " + err.message;
+          }
+        } finally {
+          localBusy = false;
+          setLocalTranslatingUrlLock(false);
           refreshGate();
         }
       });
