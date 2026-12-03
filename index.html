@@ -22,6 +22,8 @@
       --warn-tx: #fef08a;
       --idle-bg: #273042;
       --idle-tx: #e2e8f0;
+      --sub-font-size: 16px;
+      --sub-bg-color: rgba(0, 0, 0, 0.72);
     }
 
     * {
@@ -157,6 +159,7 @@
     input[type="password"],
     input[type="url"],
     input[type="file"],
+    input[type="range"],
     select,
     textarea {
       width: 100%;
@@ -166,6 +169,12 @@
       background: var(--bg);
       color: var(--text);
       font-size: 13px;
+    }
+
+    input[type="range"] {
+      padding: 4px 0;
+      background: transparent;
+      border: 0;
     }
 
     input:disabled {
@@ -252,11 +261,51 @@
       background: #000;
     }
 
+    .video-stage:fullscreen,
+    .video-stage:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      max-height: 100vh;
+      margin-top: 0;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+
     .video-stage video {
       display: block;
       width: 100%;
       max-height: 440px;
       background: #000;
+      transition: transform 0.2s ease;
+    }
+
+    .video-stage:fullscreen video,
+    .video-stage:-webkit-full-screen video {
+      max-height: 100vh;
+      max-width: 100vw;
+      width: auto;
+      height: auto;
+    }
+
+    .player-mini-bar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 4;
+    }
+
+    .mini-ctrl-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      border: 1px solid rgba(148, 163, 184, 0.35);
     }
 
     /* Top red blinking warning banner inside video */
@@ -264,7 +313,7 @@
       position: absolute;
       top: 12px;
       left: 8%;
-      right: 8%;
+      right: 18%;
       pointer-events: none;
       text-align: center;
       font-size: 14px;
@@ -298,20 +347,25 @@
 
     .video-subtitle-overlay {
       position: absolute;
-      left: 10%;
-      right: 10%;
-      bottom: 54px;
+      left: 8%;
+      right: 8%;
+      bottom: 52px;
       pointer-events: none;
       text-align: center;
-      font-size: 16px;
+      font-size: var(--sub-font-size);
       font-weight: 600;
       color: #fff;
-      background: rgba(0, 0, 0, 0.72);
+      background: var(--sub-bg-color);
       padding: 6px 12px;
       border-radius: 8px;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
       display: none;
-      z-index: 2;
+      z-index: 3;
+    }
+
+    .video-stage:fullscreen .video-subtitle-overlay,
+    .video-stage:-webkit-full-screen .video-subtitle-overlay {
+      bottom: 72px;
     }
 
     .video-subtitle-overlay.visible {
@@ -324,6 +378,11 @@
       color: var(--muted);
       white-space: pre-wrap;
       word-break: break-word;
+    }
+
+    .setting-val {
+      font-weight: 700;
+      color: #93c5fd;
     }
   </style>
 </head>
@@ -340,6 +399,7 @@
     <nav class="nav-tabs" aria-label="Main Navigation">
       <button type="button" class="tab-btn active" data-tab="player">Player</button>
       <button type="button" class="tab-btn" data-tab="local-video">Local Video</button>
+      <button type="button" class="tab-btn" data-tab="player-setting">Player Setting</button>
       <button type="button" class="tab-btn" data-tab="api-setup">API Setup</button>
       <button type="button" class="tab-btn" data-tab="cookies">Cookies</button>
       <button type="button" class="tab-btn" data-tab="about">About</button>
@@ -379,6 +439,10 @@
         </div>
 
         <div id="videoStage" class="video-stage">
+          <div class="player-mini-bar">
+            <button type="button" class="mini-ctrl-btn" data-rotate="player">Rotate</button>
+            <button type="button" class="mini-ctrl-btn" data-fullscreen="player">Full View</button>
+          </div>
           <div id="videoTopAlert" class="video-top-alert">Ai တခြား Model ပြောင်းသုံးပေးပါ</div>
           <video id="videoPlayer" controls playsinline></video>
           <div id="videoSubtitleOverlay" class="video-subtitle-overlay"></div>
@@ -417,6 +481,10 @@
         </div>
 
         <div id="localVideoStage" class="video-stage">
+          <div class="player-mini-bar">
+            <button type="button" class="mini-ctrl-btn" data-rotate="local">Rotate</button>
+            <button type="button" class="mini-ctrl-btn" data-fullscreen="local">Full View</button>
+          </div>
           <div id="localTopAlert" class="video-top-alert">Ai တခြား Model ပြောင်းသုံးပေးပါ</div>
           <video id="localVideoPlayer" controls playsinline></video>
           <div id="localSubtitleOverlay" class="video-subtitle-overlay"></div>
@@ -428,7 +496,42 @@
       </div>
     </section>
 
-    <!-- 3. API SETUP TAB -->
+    <!-- 3. PLAYER SETTING TAB -->
+    <section id="tab-player-setting" class="panel">
+      <h2 style="margin:0 0 6px;font-size:17px;">Player Setting</h2>
+      <p class="muted">စာတန်း အကြီးအသေး၊ နောက်ခံအရောင် အမှိန်အဖျော့ နှင့် စာတန်း Delay Offset ကို ချိန်ညှိပါ။</p>
+
+      <div class="card">
+        <label for="fontSizeRange">
+          စာလုံး အကြီးအသေး (Font Size): <span id="fontSizeVal" class="setting-val">16px</span>
+        </label>
+        <input id="fontSizeRange" type="range" min="12" max="32" step="1" value="16" />
+
+        <label for="bgColorSelect" style="margin-top:12px;">နောက်ခံ Background အရောင်</label>
+        <select id="bgColorSelect">
+          <option value="0,0,0" selected>အမည်းရောင် (Black)</option>
+          <option value="15,23,42">အပြာရင့်ရောင် (Dark Navy)</option>
+          <option value="20,83,45">အစိမ်းရင့်ရောင် (Dark Green)</option>
+          <option value="127,29,29">အနီရင့်ရောင် (Dark Red)</option>
+        </select>
+
+        <label for="bgOpacityRange" style="margin-top:12px;">
+          နောက်ခံ အမှိန်အဖျော့ (Opacity): <span id="bgOpacityVal" class="setting-val">72%</span>
+        </label>
+        <input id="bgOpacityRange" type="range" min="0" max="100" step="2" value="72" />
+
+        <label for="delayOffsetRange" style="margin-top:12px;">
+          စာတန်း Delay Offset (အနှေး/အမြန်): <span id="delayOffsetVal" class="setting-val">0.0s</span>
+        </label>
+        <input id="delayOffsetRange" type="range" min="-2.0" max="3.0" step="0.1" value="0.0" />
+
+        <div class="row-actions">
+          <button id="resetPlayerSettingBtn" type="button" class="btn-secondary">Reset Default</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. API SETUP TAB -->
     <section id="tab-api-setup" class="panel">
       <h2 style="margin:0 0 6px;font-size:17px;">API Configuration</h2>
       <p class="muted">Keys နှင့် Model များကို ကိုယ့် browser (`localStorage`) ထဲတွင်သာ သိမ်းဆည်းပါသည်။</p>
@@ -478,7 +581,7 @@
       <div id="apiSetupStatus" class="status-line"></div>
     </section>
 
-    <!-- 4. COOKIES TAB -->
+    <!-- 5. COOKIES TAB -->
     <section id="tab-cookies" class="panel">
       <div class="card-head">
         <h2 style="margin:0;font-size:17px;">TikTok Cookies & Extractor</h2>
@@ -509,7 +612,7 @@
       </div>
     </section>
 
-    <!-- 5. ABOUT TAB -->
+    <!-- 6. ABOUT TAB -->
     <section id="tab-about" class="panel">
       <h2 style="margin:0 0 6px;font-size:17px;">About AkarizLiveTranslation</h2>
       <p class="muted">
@@ -521,17 +624,21 @@
   <script>
     (() => {
       const STORAGE = {
-        tab: "akariz_tab_v5",
-        groqKey: "akariz_groq_key_v5",
-        groqModel: "akariz_groq_model_v5",
-        geminiKey: "akariz_gemini_key_v5",
-        geminiModel: "akariz_gemini_model_v5",
-        extractorUrl: "akariz_extractor_url_v5",
-        cookies: "akariz_tiktok_cookies_v5",
-        testVideoUrl: "akariz_test_video_url_v5",
-        cookiesVerified: "akariz_cookies_verified_v5",
-        lastVideoUrl: "akariz_last_video_url_v5",
-        targetLang: "akariz_target_lang_v5",
+        tab: "akariz_tab_v6",
+        groqKey: "akariz_groq_key_v6",
+        groqModel: "akariz_groq_model_v6",
+        geminiKey: "akariz_gemini_key_v6",
+        geminiModel: "akariz_gemini_model_v6",
+        extractorUrl: "akariz_extractor_url_v6",
+        cookies: "akariz_tiktok_cookies_v6",
+        testVideoUrl: "akariz_test_video_url_v6",
+        cookiesVerified: "akariz_cookies_verified_v6",
+        lastVideoUrl: "akariz_last_video_url_v6",
+        targetLang: "akariz_target_lang_v6",
+        fontSize: "akariz_font_size_v6",
+        bgColor: "akariz_bg_color_v6",
+        bgOpacity: "akariz_bg_opacity_v6",
+        delayOffset: "akariz_delay_offset_v6",
       };
 
       const DEFAULT_EXTRACTOR_URL = "https://tiktok-extractor.onrender.com/extract";
@@ -559,6 +666,7 @@
       const panels = {
         player: document.getElementById("tab-player"),
         "local-video": document.getElementById("tab-local-video"),
+        "player-setting": document.getElementById("tab-player-setting"),
         "api-setup": document.getElementById("tab-api-setup"),
         cookies: document.getElementById("tab-cookies"),
         about: document.getElementById("tab-about"),
@@ -583,6 +691,15 @@
       const localVideoPlayer = document.getElementById("localVideoPlayer");
       const localSubtitleOverlay = document.getElementById("localSubtitleOverlay");
       const localVideoStatus = document.getElementById("localVideoStatus");
+
+      const fontSizeRange = document.getElementById("fontSizeRange");
+      const fontSizeVal = document.getElementById("fontSizeVal");
+      const bgColorSelect = document.getElementById("bgColorSelect");
+      const bgOpacityRange = document.getElementById("bgOpacityRange");
+      const bgOpacityVal = document.getElementById("bgOpacityVal");
+      const delayOffsetRange = document.getElementById("delayOffsetRange");
+      const delayOffsetVal = document.getElementById("delayOffsetVal");
+      const resetPlayerSettingBtn = document.getElementById("resetPlayerSettingBtn");
 
       const groqKeyInput = document.getElementById("groqKeyInput");
       const groqModelSelect = document.getElementById("groqModelSelect");
@@ -611,6 +728,59 @@
       let currentLocalObjectUrl = null;
       let savedUrlBeforeLocal = "";
 
+      let playerRotateDeg = 0;
+      let localRotateDeg = 0;
+
+      let streamCues = [];
+      let localCues = [];
+
+      function getDelayOffsetSec() {
+        const v = parseFloat(delayOffsetRange.value || "0");
+        return Number.isFinite(v) ? v : 0;
+      }
+
+      function applyPlayerSettingsToUI() {
+        const fs = parseInt(fontSizeRange.value || "16", 10);
+        const rgb = bgColorSelect.value || "0,0,0";
+        const opPct = parseInt(bgOpacityRange.value || "72", 10);
+        const delay = getDelayOffsetSec();
+
+        const alpha = Math.max(0, Math.min(1, opPct / 100));
+        document.documentElement.style.setProperty("--sub-font-size", fs + "px");
+        document.documentElement.style.setProperty("--sub-bg-color", `rgba(${rgb}, ${alpha})`);
+
+        fontSizeVal.textContent = fs + "px";
+        bgOpacityVal.textContent = opPct + "%";
+        delayOffsetVal.textContent = (delay >= 0 ? "+" : "") + delay.toFixed(1) + "s";
+
+        localStorage.setItem(STORAGE.fontSize, String(fs));
+        localStorage.setItem(STORAGE.bgColor, rgb);
+        localStorage.setItem(STORAGE.bgOpacity, String(opPct));
+        localStorage.setItem(STORAGE.delayOffset, delay.toFixed(1));
+
+        syncCueForVideo(videoPlayer, streamCues, videoSubtitleOverlay);
+        syncCueForVideo(localVideoPlayer, localCues, localSubtitleOverlay);
+      }
+
+      fontSizeRange.value = localStorage.getItem(STORAGE.fontSize) || "16";
+      bgColorSelect.value = localStorage.getItem(STORAGE.bgColor) || "0,0,0";
+      bgOpacityRange.value = localStorage.getItem(STORAGE.bgOpacity) || "72";
+      delayOffsetRange.value = localStorage.getItem(STORAGE.delayOffset) || "0.0";
+      applyPlayerSettingsToUI();
+
+      [fontSizeRange, bgColorSelect, bgOpacityRange, delayOffsetRange].forEach((el) => {
+        el.addEventListener("input", applyPlayerSettingsToUI);
+        el.addEventListener("change", applyPlayerSettingsToUI);
+      });
+
+      resetPlayerSettingBtn.addEventListener("click", () => {
+        fontSizeRange.value = "16";
+        bgColorSelect.value = "0,0,0";
+        bgOpacityRange.value = "72";
+        delayOffsetRange.value = "0.0";
+        applyPlayerSettingsToUI();
+      });
+
       function setTopAlert(el, show) {
         if (!el) return;
         el.textContent = LIMIT_ALERT_TEXT;
@@ -628,6 +798,60 @@
         el.textContent = clean;
         el.classList.add("visible");
       }
+
+      function syncCueForVideo(videoEl, cues, overlayEl) {
+        if (!cues || !cues.length) return;
+        const t = (videoEl.currentTime || 0) + getDelayOffsetSec();
+        const activeCue = cues.find((c) => t >= c.start && t <= c.end);
+        if (activeCue) {
+          setSubtitle(overlayEl, activeCue.text);
+        } else if (t > cues[cues.length - 1].end) {
+          setSubtitle(overlayEl, cues[cues.length - 1].text);
+        } else {
+          setSubtitle(overlayEl, "");
+        }
+      }
+
+      videoPlayer.addEventListener("timeupdate", () => {
+        syncCueForVideo(videoPlayer, streamCues, videoSubtitleOverlay);
+      });
+      localVideoPlayer.addEventListener("timeupdate", () => {
+        syncCueForVideo(localVideoPlayer, localCues, localSubtitleOverlay);
+      });
+
+      document.querySelectorAll("[data-rotate]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.rotate;
+          if (target === "local") {
+            localRotateDeg = (localRotateDeg + 90) % 360;
+            localVideoPlayer.style.transform = `rotate(${localRotateDeg}deg)`;
+          } else {
+            playerRotateDeg = (playerRotateDeg + 90) % 360;
+            videoPlayer.style.transform = `rotate(${playerRotateDeg}deg)`;
+          }
+        });
+      });
+
+      async function toggleStageFullscreen(stageEl) {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl === stageEl) {
+          if (document.exitFullscreen) await document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          return;
+        }
+        if (stageEl.requestFullscreen) {
+          await stageEl.requestFullscreen().catch(() => {});
+        } else if (stageEl.webkitRequestFullscreen) {
+          stageEl.webkitRequestFullscreen();
+        }
+      }
+
+      document.querySelectorAll("[data-fullscreen]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.fullscreen;
+          toggleStageFullscreen(target === "local" ? localVideoStage : videoStage);
+        });
+      });
 
       function setLocalTranslatingUrlLock(active) {
         if (active) {
@@ -653,15 +877,6 @@
           msg.includes("limit")
         );
       }
-
-      document.addEventListener("fullscreenchange", () => {
-        const fsEl = document.fullscreenElement;
-        if (fsEl === videoPlayer && videoStage.requestFullscreen) {
-          document.exitFullscreen().then(() => videoStage.requestFullscreen().catch(() => {})).catch(() => {});
-        } else if (fsEl === localVideoPlayer && localVideoStage.requestFullscreen) {
-          document.exitFullscreen().then(() => localVideoStage.requestFullscreen().catch(() => {})).catch(() => {});
-        }
-      });
 
       function setPill(el, mode, text) {
         if (!el) return;
@@ -894,11 +1109,12 @@
         refreshGate();
       });
 
-      async function transcribeAudioBlob(blob, groqKey, groqModel) {
+      async function transcribeAudioSegments(blob, groqKey, groqModel) {
         const formData = new FormData();
         const ext = (blob.type || "").includes("audio") ? "m4a" : "mp4";
-        formData.append("file", blob, "audio." + ext);
+        formData.append("file", blob, "media." + ext);
         formData.append("model", groqModel || DEFAULT_GROQ_MODEL);
+        formData.append("response_format", "verbose_json");
 
         const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
           method: "POST",
@@ -910,19 +1126,34 @@
         if (!res.ok) {
           throw new Error(data?.error?.message || "Groq HTTP " + res.status);
         }
-        return (data.text || "").trim();
+
+        const rawSegments = Array.isArray(data.segments) ? data.segments : [];
+        const segments = rawSegments
+          .map((s) => ({
+            start: typeof s.start === "number" ? s.start : 0,
+            end: typeof s.end === "number" ? s.end : 0,
+            text: (s.text || "").trim(),
+          }))
+          .filter((s) => s.text);
+
+        if (segments.length) return segments;
+
+        const fullText = (data.text || "").trim();
+        return fullText ? [{ start: 0, end: 9999, text: fullText }] : [];
       }
 
-      async function translateToTarget(text, targetLangCode, geminiKey, geminiModel) {
-        const clean = (text || "").trim();
-        if (!clean) return "";
+      async function translateSegmentsWithGemini(segments, targetLangCode, geminiKey, geminiModel) {
+        if (!segments || !segments.length) return [];
 
         const targetName = LANGUAGE_LABELS[targetLangCode] || targetLangCode;
+        const lines = segments.map((s, idx) => `${idx + 1}|${s.text}`).join("\n");
+
         const prompt = [
-          "Translate the following spoken transcript from any language into " + targetName + ".",
-          "Output ONLY the translated text without any extra words, labels, or language names.",
+          `Translate each numbered line below into ${targetName}.`,
+          "Keep the exact same line count and format: index|translated_text",
+          "Do not include original text, notes, or markdown code fences.",
           "",
-          clean,
+          lines,
         ].join("\n");
 
         const modelName = geminiModel || DEFAULT_GEMINI_MODEL;
@@ -945,12 +1176,25 @@
           throw new Error(data?.error?.message || "Gemini HTTP " + res.status);
         }
 
-        return (
+        const outputText =
           data?.candidates?.[0]?.content?.parts
             ?.map((p) => p.text || "")
             .join("")
-            .trim() || ""
-        );
+            .trim() || "";
+
+        const mapByIndex = new Map();
+        outputText.split(/\r?\n/).forEach((line) => {
+          const m = line.match(/^\s*(\d+)\s*\|\s*(.+)$/);
+          if (m) {
+            mapByIndex.set(parseInt(m[1], 10), m[2].trim());
+          }
+        });
+
+        return segments.map((seg, idx) => ({
+          start: seg.start,
+          end: seg.end,
+          text: mapByIndex.get(idx + 1) || outputText || seg.text,
+        }));
       }
 
       // FB & TikTok URL translation
@@ -979,6 +1223,7 @@
 
         busy = true;
         refreshGate();
+        streamCues = [];
         setTopAlert(videoTopAlert, false);
         setSubtitle(videoSubtitleOverlay, "ဘာသာပြန်နေပါတယ်...");
         playerStatus.textContent = "Processing...";
@@ -994,7 +1239,7 @@
             });
             if (!audioRes.ok) {
               const errJson = await audioRes.json().catch(() => ({}));
-              throw new Error(errJson.error || "Audio HTTP " + audioRes.status);
+              throw new Error(errJson.error || "Media HTTP " + audioRes.status);
             }
             mediaBlob = await audioRes.blob();
           } else {
@@ -1012,16 +1257,17 @@
           videoPlayer.src = currentObjectUrl;
           videoPlayer.play().catch(() => {});
 
-          const transcript = await transcribeAudioBlob(mediaBlob, groqKey, groqModel);
-          if (!transcript) {
+          const segments = await transcribeAudioSegments(mediaBlob, groqKey, groqModel);
+          if (!segments.length) {
             throw new Error("စကားသံ စာသား မတွေ့ရှိပါ။");
           }
 
-          const translated = await translateToTarget(transcript, targetLang, geminiKey, geminiModel);
+          streamCues = await translateSegmentsWithGemini(segments, targetLang, geminiKey, geminiModel);
           setTopAlert(videoTopAlert, false);
-          setSubtitle(videoSubtitleOverlay, translated || transcript);
+          syncCueForVideo(videoPlayer, streamCues, videoSubtitleOverlay);
           playerStatus.textContent = "ပြီးပါပြီ။";
         } catch (err) {
+          streamCues = [];
           setSubtitle(videoSubtitleOverlay, "");
           if (isQuotaOrLimitError(err)) {
             setTopAlert(videoTopAlert, true);
@@ -1060,6 +1306,7 @@
         localBusy = true;
         setLocalTranslatingUrlLock(true);
         refreshGate();
+        localCues = [];
         setTopAlert(localTopAlert, false);
         setSubtitle(localSubtitleOverlay, "ဘာသာပြန်နေပါတယ်...");
         localVideoStatus.textContent = "Processing local video...";
@@ -1072,16 +1319,17 @@
           localVideoPlayer.src = currentLocalObjectUrl;
           localVideoPlayer.play().catch(() => {});
 
-          const transcript = await transcribeAudioBlob(file, groqKey, groqModel);
-          if (!transcript) {
+          const segments = await transcribeAudioSegments(file, groqKey, groqModel);
+          if (!segments.length) {
             throw new Error("စကားသံ စာသား မတွေ့ရှိပါ။");
           }
 
-          const translated = await translateToTarget(transcript, targetLang, geminiKey, geminiModel);
+          localCues = await translateSegmentsWithGemini(segments, targetLang, geminiKey, geminiModel);
           setTopAlert(localTopAlert, false);
-          setSubtitle(localSubtitleOverlay, translated || transcript);
+          syncCueForVideo(localVideoPlayer, localCues, localSubtitleOverlay);
           localVideoStatus.textContent = "ပြီးပါပြီ။";
         } catch (err) {
+          localCues = [];
           setSubtitle(localSubtitleOverlay, "");
           if (isQuotaOrLimitError(err)) {
             setTopAlert(localTopAlert, true);
