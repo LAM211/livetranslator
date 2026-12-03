@@ -30,15 +30,15 @@
 
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .container {
-      max-width: 780px;
+      max-width: 760px;
       margin: 0 auto;
     }
 
@@ -48,18 +48,18 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
     }
 
@@ -76,7 +76,7 @@
     .gate-summary {
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: var(--idle-bg);
       color: var(--idle-tx);
@@ -86,16 +86,16 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .tab-btn {
-      padding: 9px 15px;
+      padding: 8px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -111,7 +111,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
     }
 
     .panel.active {
@@ -122,8 +122,8 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
 
     .card-head {
@@ -142,15 +142,15 @@
 
     .muted {
       color: var(--muted);
-      font-size: 13px;
-      margin: 4px 0 12px;
+      font-size: 12px;
+      margin: 4px 0 10px;
     }
 
     label {
       display: block;
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     input[type="text"],
@@ -176,11 +176,11 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     button {
-      padding: 10px 15px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: 0;
       font-size: 13px;
@@ -238,46 +238,87 @@
       color: var(--warn-tx);
     }
 
-    video {
+    .video-stage {
+      position: relative;
       width: 100%;
-      max-height: 420px;
+      margin-top: 12px;
       border-radius: 12px;
+      overflow: hidden;
       background: #000;
-      margin-top: 12px;
     }
 
-    .subtitle-box {
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 12px;
-      background: #090c12;
-      border: 1px solid #262f40;
-      min-height: 76px;
-      font-size: 15px;
-      color: #fde68a;
+    .video-stage video {
+      display: block;
+      width: 100%;
+      max-height: 440px;
+      background: #000;
     }
 
-    .transcript-box {
+    /* Top red blinking warning banner inside video */
+    .video-top-alert {
+      position: absolute;
+      top: 12px;
+      left: 8%;
+      right: 8%;
+      pointer-events: none;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #dc2626;
+      padding: 7px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 3;
+    }
+
+    .video-top-alert.active {
+      display: block;
+      animation: redBlink 1.35s ease-in-out infinite;
+    }
+
+    @keyframes redBlink {
+      0%, 100% {
+        background-color: #dc2626;
+        color: #ffffff;
+        opacity: 1;
+      }
+      50% {
+        background-color: rgba(220, 38, 38, 0.25);
+        color: rgba(255, 255, 255, 0.45);
+        opacity: 0.55;
+      }
+    }
+
+    .video-subtitle-overlay {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: 54px;
+      pointer-events: none;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      display: none;
+      z-index: 2;
+    }
+
+    .video-subtitle-overlay.visible {
+      display: block;
+    }
+
+    .status-line {
       margin-top: 10px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #0b0f17;
-      border: 1px dashed #2b3548;
-      font-size: 13px;
-      color: #cbd5e1;
-      white-space: pre-wrap;
-    }
-
-    .log-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #090c12;
-      border: 1px solid #222938;
       font-size: 12px;
+      color: var(--muted);
       white-space: pre-wrap;
-      word-break: break-all;
-      color: #d1d5db;
+      word-break: break-word;
     }
   </style>
 </head>
@@ -288,10 +329,9 @@
         <h1>AkarizLiveTranslation</h1>
         <span class="badge-byok">BYOK</span>
       </div>
-      <div id="globalGateBadge" class="gate-summary">Gate: Setup Required</div>
+      <div id="globalGateBadge" class="gate-summary">Setup Required</div>
     </div>
 
-    <!-- Navigation Tabs: Player | API Setup | Cookies | About -->
     <nav class="nav-tabs" aria-label="Main Navigation">
       <button type="button" class="tab-btn active" data-tab="player">Player</button>
       <button type="button" class="tab-btn" data-tab="api-setup">API Setup</button>
@@ -301,20 +341,15 @@
 
     <!-- 1. PLAYER TAB -->
     <section id="tab-player" class="panel active">
-      <h2 style="margin:0 0 6px;font-size:18px;">TikTok Live / Video Translator</h2>
-      <p class="muted">
-        စကားဘာသာစုံကို အလိုအလျောက် ဖမ်းယူပြီး ရွေးချယ်ထားသော ဘာသာစကားသို့ ဘာသာပြန်ပေးပါမည်။
-      </p>
-
       <div class="card">
-        <label for="videoUrlInput">Video URL (TikTok / Direct Media)</label>
+        <label for="videoUrlInput">Video URL</label>
         <input
           id="videoUrlInput"
           type="url"
-          placeholder="https://www.tiktok.com/@username/video/... သို့မဟုတ် direct video/audio link"
+          placeholder="https://www.tiktok.com/@username/video/..."
         />
 
-        <label for="targetLangSelect" style="margin-top:12px;">ဘာသာပြန်မည့် ဘာသာစကား (Target Language)</label>
+        <label for="targetLangSelect" style="margin-top:10px;">ဘာသာစကား (Target Language)</label>
         <select id="targetLangSelect">
           <option value="my" selected>မြန်မာ (Burmese)</option>
           <option value="en">English</option>
@@ -326,7 +361,6 @@
           <option value="id">Bahasa Indonesia</option>
           <option value="es">Español (Spanish)</option>
           <option value="fr">Français (French)</option>
-          <option value="auto">Original / Auto (မူရင်း ဘာသာစကားအတိုင်း)</option>
         </select>
 
         <div class="row-actions">
@@ -334,44 +368,40 @@
             Extract & Translate
           </button>
           <button id="goSetupBtn" type="button" class="btn-secondary">
-            Go to API / Cookies Setup
+            Setup
           </button>
         </div>
 
-        <video id="videoPlayer" controls playsinline></video>
-
-        <div id="subtitleOutput" class="subtitle-box">
-          ဘာသာပြန်စာသား (Translation) ဒီနေရာမှာ ပေါ်ပါမည်။
+        <div id="videoStage" class="video-stage">
+          <div id="videoTopAlert" class="video-top-alert">Ai တခြား Model ပြောင်းသုံးပေးပါ</div>
+          <video id="videoPlayer" controls playsinline></video>
+          <div id="videoSubtitleOverlay" class="video-subtitle-overlay"></div>
         </div>
 
-        <div id="transcriptOutput" class="transcript-box">
-          မူရင်း စကားသံ စာသား (Transcript): -
-        </div>
-
-        <div id="playerLog" class="log-box">
-          အဆင်သင့်ဖြစ်ရန် API Setup တွင် API keys ထည့်ပြီး Cookies tab တွင် Save & Test Cookies နှိပ်ပါ။
+        <div id="playerStatus" class="status-line">
+          API Setup နှင့် Cookies tab များတွင် ဖြည့်စွက်စစ်ဆေးပါ။
         </div>
       </div>
     </section>
 
     <!-- 2. API SETUP TAB -->
     <section id="tab-api-setup" class="panel">
-      <h2 style="margin:0 0 6px;font-size:18px;">API Configuration</h2>
-      <p class="muted">
-        ကိုယ်ပိုင် API keys များ ထည့်ပါ။ Browser (`localStorage`) ထဲတွင်သာ သိမ်းဆည်းပါသည်။
-      </p>
+      <h2 style="margin:0 0 6px;font-size:17px;">API Configuration</h2>
+      <p class="muted">Keys နှင့် Model များကို ကိုယ့် browser (`localStorage`) ထဲတွင်သာ သိမ်းဆည်းပါသည်။</p>
 
       <div class="card">
         <div class="card-head">
-          <h3 class="card-title">Groq API Key (Speech-to-Text)</h3>
+          <h3 class="card-title">Groq API Key</h3>
           <span id="groqStatus" class="status-pill">Not Set</span>
         </div>
-        <input
-          id="groqKeyInput"
-          type="password"
-          placeholder="gsk_..."
-          autocomplete="off"
-        />
+        <input id="groqKeyInput" type="password" placeholder="gsk_..." autocomplete="off" />
+
+        <label for="groqModelSelect" style="margin-top:10px;">Groq Model</label>
+        <select id="groqModelSelect">
+          <option value="whisper-large-v3" selected>whisper-large-v3</option>
+          <option value="whisper-large-v3-turbo">whisper-large-v3-turbo</option>
+        </select>
+
         <div class="row-actions">
           <button id="testGroqBtn" type="button" class="btn-secondary">Test</button>
         </div>
@@ -379,15 +409,18 @@
 
       <div class="card">
         <div class="card-head">
-          <h3 class="card-title">Gemini API Key (Translation)</h3>
+          <h3 class="card-title">Gemini API Key</h3>
           <span id="geminiStatus" class="status-pill">Not Set</span>
         </div>
-        <input
-          id="geminiKeyInput"
-          type="password"
-          placeholder="AIza..."
-          autocomplete="off"
-        />
+        <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+
+        <label for="geminiModelSelect" style="margin-top:10px;">Gemini Model</label>
+        <select id="geminiModelSelect">
+          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+        </select>
+
         <div class="row-actions">
           <button id="testGeminiBtn" type="button" class="btn-secondary">Test</button>
         </div>
@@ -398,20 +431,16 @@
         <button id="clearKeysBtn" type="button" class="btn-danger">Clear Keys</button>
       </div>
 
-      <div id="apiSetupLog" class="log-box">
-        Groq နှင့် Gemini API key များ ထည့်ပြီး Save & Continue နှိပ်ပါ။
-      </div>
+      <div id="apiSetupStatus" class="status-line"></div>
     </section>
 
     <!-- 3. COOKIES TAB -->
     <section id="tab-cookies" class="panel">
-      <div class="card-head" style="margin-bottom:4px;">
-        <h2 style="margin:0;font-size:18px;">TikTok Cookies & Private Extractor</h2>
+      <div class="card-head">
+        <h2 style="margin:0;font-size:17px;">TikTok Cookies & Extractor</h2>
         <span id="cookieStatusPill" class="status-pill">Not Verified</span>
       </div>
-      <p class="muted">
-        ကိုယ်ပိုင် Extractor URL နှင့် TikTok Cookies ကို browser ထဲမှာသာ သိမ်းပြီး Test အောင်မြင်မှ Player ကို ဖွင့်ပေးပါမည်။
-      </p>
+      <p class="muted">Cookies များကို ကိုယ့် browser (`localStorage`) ထဲတွင်သာ သိမ်းဆည်းပါသည်။</p>
 
       <div class="card">
         <label for="extractorUrlInput">Extractor Endpoint URL (/extract)</label>
@@ -419,80 +448,65 @@
           id="extractorUrlInput"
           type="url"
           value="https://tiktok-extractor.onrender.com/extract"
-          placeholder="https://your-service.onrender.com/extract"
         />
 
-        <label for="cookiesInput" style="margin-top:12px;">Your TikTok Cookies (Netscape format)</label>
-        <textarea
-          id="cookiesInput"
-          rows="6"
-          placeholder="# Netscape HTTP Cookie File..."
-        ></textarea>
+        <label for="cookiesInput" style="margin-top:10px;">Your TikTok Cookies (Netscape format)</label>
+        <textarea id="cookiesInput" rows="6" placeholder="# Netscape HTTP Cookie File..."></textarea>
 
-        <label for="testVideoUrlInput" style="margin-top:12px;">Test TikTok Video URL (Optional)</label>
-        <input
-          id="testVideoUrlInput"
-          type="url"
-          placeholder="https://www.tiktok.com/@user/video/..."
-        />
+        <label for="testVideoUrlInput" style="margin-top:10px;">Test TikTok URL (Optional)</label>
+        <input id="testVideoUrlInput" type="url" placeholder="https://www.tiktok.com/@user/video/..." />
 
         <div class="row-actions">
           <button id="saveTestCookiesBtn" type="button" class="btn-primary">Save & Test Cookies</button>
           <button id="clearCookiesBtn" type="button" class="btn-danger">Clear Cookies</button>
         </div>
 
-        <div id="cookieLog" class="log-box">
-          Extractor URL နှင့် Cookies ထည့်ပြီး Save & Test Cookies နှိပ်ပါ။
-        </div>
+        <div id="cookieStatusLine" class="status-line"></div>
       </div>
     </section>
 
     <!-- 4. ABOUT TAB -->
     <section id="tab-about" class="panel">
-      <h2 style="margin:0 0 6px;font-size:18px;">About AkarizLiveTranslation</h2>
+      <h2 style="margin:0 0 6px;font-size:17px;">About AkarizLiveTranslation</h2>
       <p class="muted">
-        Bring-Your-Own-API & Cookies architecture — သုံးသူတိုင်း ကိုယ်ပိုင် keys, ကိုယ်ပိုင် extractor backend, ကိုယ်ပိုင် cookies များဖြင့် အသုံးပြုနိုင်ရန် ဖန်တီးထားပါသည်။
+        Bring-Your-Own-API & Cookies — ကိုယ်ပိုင် API keys, ကိုယ်ပိုင် extractor backend, ကိုယ်ပိုင် cookies များဖြင့် အသုံးပြုနိုင်ပါသည်။
       </p>
-      <div class="card">
-        <p style="margin:0 0 8px;font-size:13px;">
-          <strong>Privacy:</strong> API keys, Extractor URL, နှင့် Cookies များကို ကိုယ့် browser (`localStorage`) ထဲတွင်သာ သိမ်းဆည်းပါသည်။
-        </p>
-        <p style="margin:0;font-size:13px;">
-          <strong>Extractor Backend:</strong> <code>https://tiktok-extractor.onrender.com/extract</code> (Render free tier ဖြစ်ပါက ပထမဆုံး request တွင် ခဏကြာနိုင်ပါသည်)။
-        </p>
-      </div>
     </section>
   </div>
 
   <script>
     (() => {
       const STORAGE = {
-        tab: "akariz_tab_v1",
-        groqKey: "akariz_groq_key_v1",
-        geminiKey: "akariz_gemini_key_v1",
-        extractorUrl: "akariz_extractor_url_v1",
-        cookies: "akariz_tiktok_cookies_v1",
-        testVideoUrl: "akariz_test_video_url_v1",
-        cookiesVerified: "akariz_cookies_verified_v1",
-        lastVideoUrl: "akariz_last_video_url_v1",
-        targetLang: "akariz_target_lang_v1",
+        tab: "akariz_tab_v4",
+        groqKey: "akariz_groq_key_v4",
+        groqModel: "akariz_groq_model_v4",
+        geminiKey: "akariz_gemini_key_v4",
+        geminiModel: "akariz_gemini_model_v4",
+        extractorUrl: "akariz_extractor_url_v4",
+        cookies: "akariz_tiktok_cookies_v4",
+        testVideoUrl: "akariz_test_video_url_v4",
+        cookiesVerified: "akariz_cookies_verified_v4",
+        lastVideoUrl: "akariz_last_video_url_v4",
+        targetLang: "akariz_target_lang_v4",
       };
 
       const DEFAULT_EXTRACTOR_URL = "https://tiktok-extractor.onrender.com/extract";
       const FALLBACK_TEST_URL = "https://www.tiktok.com/@tiktok/video/7106594312293805358";
+      const DEFAULT_GROQ_MODEL = "whisper-large-v3";
+      const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+      const LIMIT_ALERT_TEXT = "Ai တခြား Model ပြောင်းသုံးပေးပါ";
 
-      const LANGUAGE_NAMES = {
-        my: "Burmese (မြန်မာဘာသာ)",
+      const LANGUAGE_LABELS = {
+        my: "Burmese",
         en: "English",
-        th: "Thai (ภาษาไทย)",
-        zh: "Chinese (中文)",
-        ja: "Japanese (日本語)",
-        ko: "Korean (한국어)",
-        vi: "Vietnamese (Tiếng Việt)",
-        id: "Indonesian (Bahasa Indonesia)",
-        es: "Spanish (Español)",
-        fr: "French (Français)",
-        auto: "Original detected language",
+        th: "Thai",
+        zh: "Chinese",
+        ja: "Japanese",
+        ko: "Korean",
+        vi: "Vietnamese",
+        id: "Indonesian",
+        es: "Spanish",
+        fr: "French",
       };
 
       const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
@@ -508,20 +522,23 @@
       const targetLangSelect = document.getElementById("targetLangSelect");
       const translateBtn = document.getElementById("translateBtn");
       const goSetupBtn = document.getElementById("goSetupBtn");
+      const videoStage = document.getElementById("videoStage");
+      const videoTopAlert = document.getElementById("videoTopAlert");
       const videoPlayer = document.getElementById("videoPlayer");
-      const subtitleOutput = document.getElementById("subtitleOutput");
-      const transcriptOutput = document.getElementById("transcriptOutput");
-      const playerLog = document.getElementById("playerLog");
+      const videoSubtitleOverlay = document.getElementById("videoSubtitleOverlay");
+      const playerStatus = document.getElementById("playerStatus");
 
       const groqKeyInput = document.getElementById("groqKeyInput");
+      const groqModelSelect = document.getElementById("groqModelSelect");
       const geminiKeyInput = document.getElementById("geminiKeyInput");
+      const geminiModelSelect = document.getElementById("geminiModelSelect");
       const groqStatus = document.getElementById("groqStatus");
       const geminiStatus = document.getElementById("geminiStatus");
       const testGroqBtn = document.getElementById("testGroqBtn");
       const testGeminiBtn = document.getElementById("testGeminiBtn");
       const saveKeysBtn = document.getElementById("saveKeysBtn");
       const clearKeysBtn = document.getElementById("clearKeysBtn");
-      const apiSetupLog = document.getElementById("apiSetupLog");
+      const apiSetupStatus = document.getElementById("apiSetupStatus");
 
       const extractorUrlInput = document.getElementById("extractorUrlInput");
       const cookiesInput = document.getElementById("cookiesInput");
@@ -529,11 +546,46 @@
       const cookieStatusPill = document.getElementById("cookieStatusPill");
       const saveTestCookiesBtn = document.getElementById("saveTestCookiesBtn");
       const clearCookiesBtn = document.getElementById("clearCookiesBtn");
-      const cookieLog = document.getElementById("cookieLog");
+      const cookieStatusLine = document.getElementById("cookieStatusLine");
 
       let busy = false;
       let cookiesVerified = false;
       let currentObjectUrl = null;
+
+      function setTopAlert(show) {
+        videoTopAlert.textContent = LIMIT_ALERT_TEXT;
+        videoTopAlert.classList.toggle("active", Boolean(show));
+      }
+
+      function setVideoSubtitle(text) {
+        const clean = (text || "").trim();
+        if (!clean) {
+          videoSubtitleOverlay.textContent = "";
+          videoSubtitleOverlay.classList.remove("visible");
+          return;
+        }
+        videoSubtitleOverlay.textContent = clean;
+        videoSubtitleOverlay.classList.add("visible");
+      }
+
+      function isQuotaOrLimitError(err) {
+        const msg = (err && err.message ? err.message : String(err || "")).toLowerCase();
+        return (
+          msg.includes("429") ||
+          msg.includes("quota") ||
+          msg.includes("rate limit") ||
+          msg.includes("resource_exhausted") ||
+          msg.includes("too many requests") ||
+          msg.includes("limit")
+        );
+      }
+
+      document.addEventListener("fullscreenchange", () => {
+        const fsEl = document.fullscreenElement;
+        if (fsEl === videoPlayer && videoStage.requestFullscreen) {
+          document.exitFullscreen().then(() => videoStage.requestFullscreen().catch(() => {})).catch(() => {});
+        }
+      });
 
       function setPill(el, mode, text) {
         if (!el) return;
@@ -550,18 +602,14 @@
       function refreshGate() {
         const keysOk = hasRequiredApiKeys();
         const ready = keysOk && cookiesVerified;
-
         translateBtn.disabled = busy || !ready;
 
         if (ready) {
-          globalGateBadge.textContent = "Gate: Ready";
+          globalGateBadge.textContent = "Ready";
           globalGateBadge.style.background = "var(--green-bg)";
           globalGateBadge.style.color = "var(--green-tx)";
         } else {
-          const missing = [];
-          if (!keysOk) missing.push("API Keys");
-          if (!cookiesVerified) missing.push("Cookies");
-          globalGateBadge.textContent = "Gate: Needs " + missing.join(" + ");
+          globalGateBadge.textContent = "Setup Required";
           globalGateBadge.style.background = "var(--idle-bg)";
           globalGateBadge.style.color = "var(--idle-tx)";
         }
@@ -570,14 +618,8 @@
       function switchTab(tabName) {
         const target = panels[tabName] ? tabName : "player";
         localStorage.setItem(STORAGE.tab, target);
-
-        tabBtns.forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.tab === target);
-        });
-
-        Object.entries(panels).forEach(([key, panel]) => {
-          panel.classList.toggle("active", key === target);
-        });
+        tabBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === target));
+        Object.entries(panels).forEach(([key, panel]) => panel.classList.toggle("active", key === target));
       }
 
       function isTikTokUrl(url) {
@@ -593,7 +635,9 @@
       }
 
       groqKeyInput.value = localStorage.getItem(STORAGE.groqKey) || "";
+      groqModelSelect.value = localStorage.getItem(STORAGE.groqModel) || DEFAULT_GROQ_MODEL;
       geminiKeyInput.value = localStorage.getItem(STORAGE.geminiKey) || "";
+      geminiModelSelect.value = localStorage.getItem(STORAGE.geminiModel) || DEFAULT_GEMINI_MODEL;
       extractorUrlInput.value = localStorage.getItem(STORAGE.extractorUrl) || DEFAULT_EXTRACTOR_URL;
       cookiesInput.value = localStorage.getItem(STORAGE.cookies) || "";
       testVideoUrlInput.value = localStorage.getItem(STORAGE.testVideoUrl) || "";
@@ -606,37 +650,25 @@
       const savedVerified = localStorage.getItem(STORAGE.cookiesVerified) === "1";
       if (savedVerified && extractorUrlInput.value.trim() && cookiesInput.value.trim()) {
         cookiesVerified = true;
-        setPill(cookieStatusPill, "ok", "Connected / Ready");
-        cookieLog.textContent = "ယခင် စစ်ဆေးပြီးသား Cookies အသင့်ရှိနေပါသည်။";
+        setPill(cookieStatusPill, "ok", "Ready");
       } else {
         cookiesVerified = false;
         setPill(cookieStatusPill, "", "Not Verified");
       }
 
       refreshGate();
-      switchTab(localStorage.getItem(STORAGE.tab) || "api-setup");
+      switchTab(localStorage.getItem(STORAGE.tab) || "player");
 
-      tabBtns.forEach((btn) => {
-        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-      });
-
-      targetLangSelect.addEventListener("change", () => {
-        localStorage.setItem(STORAGE.targetLang, targetLangSelect.value);
-      });
-
-      goSetupBtn.addEventListener("click", () => {
-        if (!hasRequiredApiKeys()) {
-          switchTab("api-setup");
-        } else {
-          switchTab("cookies");
-        }
-      });
+      tabBtns.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+      targetLangSelect.addEventListener("change", () => localStorage.setItem(STORAGE.targetLang, targetLangSelect.value));
+      groqModelSelect.addEventListener("change", () => localStorage.setItem(STORAGE.groqModel, groqModelSelect.value));
+      geminiModelSelect.addEventListener("change", () => localStorage.setItem(STORAGE.geminiModel, geminiModelSelect.value));
+      goSetupBtn.addEventListener("click", () => switchTab(!hasRequiredApiKeys() ? "api-setup" : "cookies"));
 
       testGroqBtn.addEventListener("click", async () => {
         const key = groqKeyInput.value.trim();
         if (!key) {
           setPill(groqStatus, "err", "Missing Key");
-          apiSetupLog.textContent = "Groq API Key အရင်ထည့်ပါ။";
           return;
         }
         setPill(groqStatus, "wait", "Testing...");
@@ -646,31 +678,34 @@
           });
           if (!res.ok) throw new Error("HTTP " + res.status);
           setPill(groqStatus, "ok", "Connected");
-          apiSetupLog.textContent = "Groq API Key အလုပ်လုပ်ပါသည်။";
+          apiSetupStatus.textContent = "Groq API Key အလုပ်လုပ်ပါသည်။ (" + groqModelSelect.value + ")";
         } catch (err) {
           setPill(groqStatus, "err", "Failed");
-          apiSetupLog.textContent = "Groq Test Error: " + err.message;
+          apiSetupStatus.textContent = err.message;
         }
       });
 
       testGeminiBtn.addEventListener("click", async () => {
         const key = geminiKeyInput.value.trim();
+        const model = geminiModelSelect.value || DEFAULT_GEMINI_MODEL;
         if (!key) {
           setPill(geminiStatus, "err", "Missing Key");
-          apiSetupLog.textContent = "Gemini API Key အရင်ထည့်ပါ။";
           return;
         }
         setPill(geminiStatus, "wait", "Testing...");
         try {
           const res = await fetch(
-            "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(key)
+            "https://generativelanguage.googleapis.com/v1beta/models/" +
+              encodeURIComponent(model) +
+              "?key=" +
+              encodeURIComponent(key)
           );
           if (!res.ok) throw new Error("HTTP " + res.status);
           setPill(geminiStatus, "ok", "Connected");
-          apiSetupLog.textContent = "Gemini API Key အလုပ်လုပ်ပါသည်။";
+          apiSetupStatus.textContent = "Gemini API Key အလုပ်လုပ်ပါသည်။ (" + model + ")";
         } catch (err) {
           setPill(geminiStatus, "err", "Failed");
-          apiSetupLog.textContent = "Gemini Test Error: " + err.message;
+          apiSetupStatus.textContent = err.message;
         }
       });
 
@@ -678,17 +713,14 @@
         const g = groqKeyInput.value.trim();
         const m = geminiKeyInput.value.trim();
         localStorage.setItem(STORAGE.groqKey, g);
+        localStorage.setItem(STORAGE.groqModel, groqModelSelect.value || DEFAULT_GROQ_MODEL);
         localStorage.setItem(STORAGE.geminiKey, m);
+        localStorage.setItem(STORAGE.geminiModel, geminiModelSelect.value || DEFAULT_GEMINI_MODEL);
         setPill(groqStatus, g ? "ok" : "", g ? "Saved" : "Not Set");
         setPill(geminiStatus, m ? "ok" : "", m ? "Saved" : "Not Set");
+        apiSetupStatus.textContent = "API Keys & Models သိမ်းပြီးပါပြီ။";
         refreshGate();
-
-        if (g && m) {
-          apiSetupLog.textContent = "API Keys သိမ်းပြီးပါပြီ။ အခု Cookies tab မှာ TikTok Cookies ထည့်ပြီး Test လုပ်ပါ။";
-          if (!cookiesVerified) switchTab("cookies");
-        } else {
-          apiSetupLog.textContent = "Groq နှင့် Gemini API key နှစ်ခုလုံး ထည့်ပေးပါ။";
-        }
+        if (g && m && !cookiesVerified) switchTab("cookies");
       });
 
       clearKeysBtn.addEventListener("click", () => {
@@ -698,13 +730,11 @@
         geminiKeyInput.value = "";
         setPill(groqStatus, "", "Not Set");
         setPill(geminiStatus, "", "Not Set");
+        apiSetupStatus.textContent = "API Keys ရှင်းလင်းပြီးပါပြီ။";
         refreshGate();
-        apiSetupLog.textContent = "API Keys ရှင်းလင်းပြီးပါပြီ။";
       });
 
-      [groqKeyInput, geminiKeyInput].forEach((el) => {
-        el.addEventListener("input", refreshGate);
-      });
+      [groqKeyInput, geminiKeyInput].forEach((el) => el.addEventListener("input", refreshGate));
 
       async function callExtractor(endpoint, videoUrl, cookies) {
         const res = await fetch(endpoint, {
@@ -735,21 +765,9 @@
         const cookies = cookiesInput.value.trim();
         const sampleUrl = testVideoUrlInput.value.trim() || FALLBACK_TEST_URL;
 
-        if (!endpoint) {
-          cookiesVerified = false;
-          localStorage.setItem(STORAGE.cookiesVerified, "0");
-          setPill(cookieStatusPill, "err", "Missing URL");
-          cookieLog.textContent = "Extractor Endpoint URL ထည့်ပါ။";
-          refreshGate();
-          return;
-        }
-
-        if (!cookies) {
-          cookiesVerified = false;
-          localStorage.setItem(STORAGE.cookiesVerified, "0");
-          setPill(cookieStatusPill, "err", "Missing Cookies");
-          cookieLog.textContent = "TikTok Cookies ထည့်ပါ။";
-          refreshGate();
+        if (!endpoint || !cookies) {
+          setPill(cookieStatusPill, "err", "Missing Info");
+          cookieStatusLine.textContent = "Endpoint URL နှင့် Cookies ထည့်ပါ။";
           return;
         }
 
@@ -758,27 +776,23 @@
         localStorage.setItem(STORAGE.testVideoUrl, testVideoUrlInput.value.trim());
 
         busy = true;
-        saveTestCookiesBtn.disabled = true;
-        clearCookiesBtn.disabled = true;
         refreshGate();
         setPill(cookieStatusPill, "wait", "Testing...");
-        cookieLog.textContent = "Cookies စစ်ဆေးနေပါတယ် (Render free tier cold start ဖြစ်ရင် ခဏကြာနိုင်ပါတယ်)...";
+        cookieStatusLine.textContent = "စစ်ဆေးနေပါတယ်...";
 
         try {
-          const mediaUrl = await callExtractor(endpoint, sampleUrl, cookies);
+          await callExtractor(endpoint, sampleUrl, cookies);
           cookiesVerified = true;
           localStorage.setItem(STORAGE.cookiesVerified, "1");
-          setPill(cookieStatusPill, "ok", "Connected / Ready");
-          cookieLog.textContent = "အလုပ်လုပ်ပါတယ် (Working)! Media URL:\n" + mediaUrl;
+          setPill(cookieStatusPill, "ok", "Ready");
+          cookieStatusLine.textContent = "အလုပ်လုပ်ပါတယ် (Ready)";
         } catch (err) {
           cookiesVerified = false;
           localStorage.setItem(STORAGE.cookiesVerified, "0");
-          setPill(cookieStatusPill, "err", "Not Working");
-          cookieLog.textContent = "စစ်ဆေးမှု မအောင်မြင်ပါ: " + err.message;
+          setPill(cookieStatusPill, "err", "Failed");
+          cookieStatusLine.textContent = err.message;
         } finally {
           busy = false;
-          saveTestCookiesBtn.disabled = false;
-          clearCookiesBtn.disabled = false;
           refreshGate();
         }
       });
@@ -789,55 +803,46 @@
         cookiesInput.value = "";
         cookiesVerified = false;
         setPill(cookieStatusPill, "", "Not Verified");
-        cookieLog.textContent = "Cookies ရှင်းလင်းပြီးပါပြီ။";
+        cookieStatusLine.textContent = "";
         refreshGate();
       });
 
-      async function transcribeAudioBlob(blob, groqKey) {
+      async function transcribeAudioBlob(blob, groqKey, groqModel) {
         const formData = new FormData();
         const ext = (blob.type || "").includes("audio") ? "m4a" : "mp4";
         formData.append("file", blob, "audio." + ext);
-        formData.append("model", "whisper-large-v3");
-        formData.append("response_format", "verbose_json");
+        formData.append("model", groqModel || DEFAULT_GROQ_MODEL);
 
         const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
           method: "POST",
-          headers: {
-            Authorization: "Bearer " + groqKey,
-          },
+          headers: { Authorization: "Bearer " + groqKey },
           body: formData,
         });
 
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data?.error?.message || "Groq Whisper HTTP " + res.status);
+          throw new Error(data?.error?.message || "Groq HTTP " + res.status);
         }
-
-        return {
-          text: (data.text || "").trim(),
-          detectedLang: data.language || "auto",
-        };
+        return (data.text || "").trim();
       }
 
-      async function translateTextWithGemini(text, detectedLang, targetLangCode, geminiKey) {
+      async function translateToTarget(text, targetLangCode, geminiKey, geminiModel) {
         const clean = (text || "").trim();
         if (!clean) return "";
-        if (targetLangCode === "auto") return clean;
 
-        const targetLabel = LANGUAGE_NAMES[targetLangCode] || targetLangCode;
+        const targetName = LANGUAGE_LABELS[targetLangCode] || targetLangCode;
         const prompt = [
-          "You are a fast, accurate subtitle translator.",
-          `The source transcript may be in ANY language (Groq detected: ${detectedLang}).`,
-          `Auto-detect the spoken language and translate accurately into ${targetLabel} (${targetLangCode}).`,
-          "Keep meaning natural and concise for video subtitles.",
-          "Return ONLY the translated text with no notes or markdown.",
+          "Translate the following spoken transcript from any language into " + targetName + ".",
+          "Output ONLY the translated text without any extra words, labels, or language names.",
           "",
-          "Transcript:",
           clean,
         ].join("\n");
 
+        const modelName = geminiModel || DEFAULT_GEMINI_MODEL;
         const url =
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+          encodeURIComponent(modelName) +
+          ":generateContent?key=" +
           encodeURIComponent(geminiKey);
 
         const res = await fetch(url, {
@@ -863,19 +868,20 @@
 
       translateBtn.addEventListener("click", async () => {
         if (!hasRequiredApiKeys() || !cookiesVerified) {
-          playerLog.textContent = "API Keys နှင့် Cookies နှစ်မျိုးလုံး အရင်စစ်ဆေးပါ။";
           refreshGate();
           return;
         }
 
         const rawUrl = videoUrlInput.value.trim();
         if (!rawUrl) {
-          playerLog.textContent = "Video URL ထည့်ပါ။";
+          playerStatus.textContent = "Video URL ထည့်ပါ။";
           return;
         }
 
         const groqKey = (groqKeyInput.value || localStorage.getItem(STORAGE.groqKey) || "").trim();
+        const groqModel = (groqModelSelect.value || localStorage.getItem(STORAGE.groqModel) || DEFAULT_GROQ_MODEL).trim();
         const geminiKey = (geminiKeyInput.value || localStorage.getItem(STORAGE.geminiKey) || "").trim();
+        const geminiModel = (geminiModelSelect.value || localStorage.getItem(STORAGE.geminiModel) || DEFAULT_GEMINI_MODEL).trim();
         const endpoint = (localStorage.getItem(STORAGE.extractorUrl) || DEFAULT_EXTRACTOR_URL).trim();
         const cookies = (localStorage.getItem(STORAGE.cookies) || "").trim();
         const targetLang = targetLangSelect.value || "my";
@@ -885,32 +891,28 @@
 
         busy = true;
         refreshGate();
-        subtitleOutput.textContent = "ဘာသာပြန်နေပါတယ်...";
-        transcriptOutput.textContent = "မူရင်း စကားသံ စာသား (Transcript): ဖမ်းယူနေပါတယ်...";
+        setTopAlert(false);
+        setVideoSubtitle("ဘာသာပြန်နေပါတယ်...");
+        playerStatus.textContent = "Processing...";
 
         try {
           let mediaBlob;
-          let infoUrl = rawUrl;
-
           if (isTikTokUrl(rawUrl)) {
-            playerLog.textContent = "1/3 Render Server မှတစ်ဆင့် TikTok audio ဆွဲယူနေပါတယ်...";
             const audioEndpoint = toAudioEndpoint(endpoint);
             const audioRes = await fetch(audioEndpoint, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ url: rawUrl, cookies }),
             });
-
             if (!audioRes.ok) {
               const errJson = await audioRes.json().catch(() => ({}));
-              throw new Error(errJson.error || "Render /audio HTTP " + audioRes.status);
+              throw new Error(errJson.error || "Audio HTTP " + audioRes.status);
             }
             mediaBlob = await audioRes.blob();
           } else {
-            playerLog.textContent = "1/3 Media file ဆွဲယူနေပါတယ်...";
             const directRes = await fetch(rawUrl);
             if (!directRes.ok) {
-              throw new Error("Media fetch failed (HTTP " + directRes.status + ")");
+              throw new Error("Media HTTP " + directRes.status);
             }
             mediaBlob = await directRes.blob();
           }
@@ -922,35 +924,24 @@
           videoPlayer.src = currentObjectUrl;
           videoPlayer.play().catch(() => {});
 
-          playerLog.textContent = "2/3 Groq Whisper (စကားဘာသာစုံ) ဖြင့် စာသားဖမ်းနေပါတယ်...";
-          const { text: transcript, detectedLang } = await transcribeAudioBlob(mediaBlob, groqKey);
-
+          const transcript = await transcribeAudioBlob(mediaBlob, groqKey, groqModel);
           if (!transcript) {
-            throw new Error("ဗီဒီယိုထဲတွင် စကားသံ စာသား မတွေ့ရှိပါ။");
+            throw new Error("စကားသံ စာသား မတွေ့ရှိပါ။");
           }
 
-          transcriptOutput.textContent =
-            "မူရင်း စကားသံ (" + detectedLang + "): " + transcript;
-
-          playerLog.textContent = "3/3 Gemini ဖြင့် ဘာသာပြန်နေပါတယ်...";
-          const translated = await translateTextWithGemini(
-            transcript,
-            detectedLang,
-            targetLang,
-            geminiKey
-          );
-
-          subtitleOutput.textContent = translated || transcript;
-          playerLog.textContent =
-            "ပြီးပါပြီ! Detected: " +
-            detectedLang +
-            " -> Target: " +
-            (LANGUAGE_NAMES[targetLang] || targetLang) +
-            "\nSource: " +
-            infoUrl;
+          const translated = await translateToTarget(transcript, targetLang, geminiKey, geminiModel);
+          setTopAlert(false);
+          setVideoSubtitle(translated || transcript);
+          playerStatus.textContent = "ပြီးပါပြီ။";
         } catch (err) {
-          subtitleOutput.textContent = "ဘာသာပြန် မအောင်မြင်ပါ။";
-          playerLog.textContent = "Error: " + err.message;
+          setVideoSubtitle("");
+          if (isQuotaOrLimitError(err)) {
+            setTopAlert(true);
+            playerStatus.textContent = LIMIT_ALERT_TEXT;
+          } else {
+            setTopAlert(false);
+            playerStatus.textContent = "Error: " + err.message;
+          }
         } finally {
           busy = false;
           refreshGate();
